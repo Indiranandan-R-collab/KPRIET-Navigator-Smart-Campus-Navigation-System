@@ -1,0 +1,136 @@
+{
+    "project": "KPRIET Campus Navigation",
+    "export_date": "2026-12-30T10:41:55.243015",
+    "coordinate_system": "EPSG:4326",
+    "coordinate_order": [
+        "longitude",
+        "latitude"
+    ],
+    "distance_unit": "metre",
+    "floors": {
+        "0": "Ground Floor and Outdoor",
+        "1": "First Floor",
+        "2": "Second Floor"
+    },
+    "routing": {
+        "algorithm": "Dijkstra",
+        "bidirectional": true,
+        "floor_field": "floor",
+        "connection_field": "connection_id",
+        "category_field": "category",
+        "staircase_cost": 8.0,
+        "lift_cost": 12.0,
+        "location_snap_tolerance_m": 2.0,
+        "vertical_categories": [
+            "stair",
+            "stairs",
+            "staircase",
+            "lift",
+            "elevator"
+        ]
+    },
+    "layers": [
+        {
+            "layer_name": "locations",
+            "filename": "locations.geojson",
+            "feature_count": 88,
+            "source_crs": "EPSG:32643",
+            "export_crs": "EPSG:4326",
+            "geometry_type": "Point",
+            "fields": [
+                {
+                    "name": "fid",
+                    "type": "Integer64"
+                },
+                {
+                    "name": "name",
+                    "type": "String"
+                },
+                {
+                    "name": "category",
+                    "type": "String"
+                },
+                {
+                    "name": "floor",
+                    "type": "Integer"
+                },
+                {
+                    "name": "zone",
+                    "type": "String"
+                },
+                {
+                    "name": "building",
+                    "type": "String"
+                },
+                {
+                    "name": "connection_id",
+                    "type": "String"
+                }
+            ],
+            "floor_counts": {
+                "0": 35,
+                "1": 26,
+                "2": 27
+            }
+        },
+        {
+            "layer_name": "walking_paths",
+            "filename": "walking_paths.geojson",
+            "feature_count": 110,
+            "source_crs": "EPSG:32643",
+            "export_crs": "EPSG:4326",
+            "geometry_type": "LineString",
+            "fields": [
+                {
+                    "name": "fid",
+                    "type": "Integer64"
+                },
+                {
+                    "name": "name",
+                    "type": "String"
+                },
+                {
+                    "name": "floor",
+                    "type": "Integer"
+                },
+                {
+                    "name": "zone",
+                    "type": "String"
+                }
+            ],
+            "floor_counts": {
+                "0": 49,
+                "1": 31,
+                "2": 30
+            }
+        },
+        {
+            "layer_name": "campus_boundary",
+            "filename": "campus_boundary.geojson",
+            "feature_count": 1,
+            "source_crs": "EPSG:32643",
+            "export_crs": "EPSG:4326",
+            "geometry_type": "Polygon",
+            "fields": [
+                {
+                    "name": "fid",
+                    "type": "Integer64"
+                },
+                {
+                    "name": "campus_id",
+                    "type": "String"
+                },
+                {
+                    "name": "Name",
+                    "type": "String"
+                },
+                {
+                    "name": "category",
+                    "type": "String"
+                }
+            ]
+        }
+    ],
+    "missing_layers": [],
+    "failed_layers": []
+}

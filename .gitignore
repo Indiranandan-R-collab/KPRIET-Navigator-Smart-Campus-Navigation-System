@@ -1,0 +1,5 @@
+# never commit signing keys
+*.jks
+*.keystore
+source/build/
+source/dist/

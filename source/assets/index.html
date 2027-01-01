@@ -1,0 +1,54 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="leaflet.css"><style>
+:root{--ink:#202124;--sub:#5f6368;--line:#dadce0;--blue:#1a73e8;--green:#0b6b4f;--s:0 1px 4px rgba(0,0,0,.3)}
+*{box-sizing:border-box;font:15px Roboto,sans-serif}html,body{height:100%;margin:0;overflow:hidden;color:var(--ink);background:#eef2f7}
+#mapbox{position:fixed;inset:0;z-index:0;overflow:hidden;background:#eef2f7;touch-action:none}
+#map{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;background:#eef2f7}
+#me{position:absolute;left:-26px;top:-26px;width:52px;height:52px;display:none;pointer-events:none;z-index:500;will-change:transform}#me svg{width:52px;height:52px;display:block;filter:drop-shadow(0 1px 3px rgba(0,0,0,.4))}
+#ui{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;pointer-events:none}
+#ui>*{pointer-events:auto}#ui>#mid{pointer-events:none}#mid>*>*{pointer-events:auto}
+button,select,input[type=number]{min-height:44px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+button{padding:8px 16px;border-radius:22px;font-weight:500}button.on{background:#e8f0fe;color:var(--blue);border-color:var(--blue)}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+header{padding:10px 12px 0}
+input[type=search]{width:100%;height:50px;padding:0 20px;border:0;border-radius:25px;background:#fff;box-shadow:var(--s);font-size:16px}
+#hits button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:var(--s)}
+#nav{margin:8px 12px 0;padding:12px 16px;border-radius:14px;background:#fff;box-shadow:var(--s);font-weight:500}#nav:empty{display:none}
+#dbg{align-self:flex-start;margin:4px 12px 0;padding:2px 8px;border-radius:8px;background:rgba(255,255,255,.85);font-size:11px;color:var(--sub)}#dbg:empty{display:none}
+#mid{flex:1;min-height:0;display:flex;justify-content:space-between;align-items:flex-end;padding:8px 12px}
+#mid>div{display:flex;flex-direction:column;gap:10px}#fabs{align-items:flex-end}
+#mid button{border:0;box-shadow:var(--s)}
+#floors{display:flex;flex-direction:column;gap:6px}
+#floors button{font-size:12px;padding:6px 10px;border-radius:10px}#floors button.on{background:var(--blue);color:#fff}
+#gps,#qr{color:var(--blue)}#ctr{display:none;color:var(--blue);font-weight:700}
+#osm{font-size:10px;background:rgba(255,255,255,.8);padding:1px 5px;align-self:flex-start}
+#sheet{max-height:52%;overflow:auto;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -1px 6px rgba(0,0,0,.2);padding:0 14px 10px}
+#sheet:before{content:"";display:block;width:36px;height:4px;margin:8px auto;border-radius:2px;background:var(--line)}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.row>span{width:40px;color:var(--sub)}
+select,input[type=number]{flex:1;min-width:0;padding:8px 10px;border-radius:12px}input[type=number]{max-width:80px;text-align:center}
+#go{width:100%;background:var(--blue);color:#fff;border:0;font-size:16px}
+label{display:flex;gap:6px;align-items:center;min-height:36px}
+summary{padding:10px 0;color:var(--blue);font-weight:500}
+#nb{display:none;gap:8px}#nb button{flex:1;padding:8px 4px}#end{background:#d93025;color:#fff;border:0}
+.nav header,.nav .setup,.nav #floors{display:none}.nav #nb{display:flex}.nav #out{display:none}.nav #out.open{display:block}
+.nav #nav{order:-1;margin-top:10px;padding:18px;background:var(--green);color:#fff;font-size:21px}
+#out p{margin:0;padding:10px 0;border-bottom:1px solid var(--line)}
+.leaflet-tooltip{background:none;border:0;box-shadow:none;padding:0;font-size:11px}.leaflet-tooltip:before{display:none}
+.leaflet-tooltip span{display:block;transform:rotate(var(--r,0deg))}.leaflet-tooltip .dn{transform:rotate(var(--r,0deg)) translateY(13px)}.pl span{transform:rotate(var(--r,0deg)) translateY(-17px)}.pl{color:var(--ink);font-weight:700;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
+.rn span{font-size:10px;text-align:center;white-space:normal;width:60px;line-height:1.1}
+.me,.ar{background:none;border:0}
+#scan{display:none;position:fixed;inset:0;background:#000;z-index:9999;flex-direction:column;color:#fff;text-align:center}#scan video{flex:1;min-height:0;object-fit:cover}#scan p{margin:12px}
+</style></head><body>
+<div id="mapbox"><div id="map"></div><div id="me"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" fill="#12a150" opacity=".16"/><path d="M26 5L41 42L26 34L11 42Z" fill="#12a150" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></div></div>
+<div id="ui"><header><input type="search" id="q" placeholder="Search classroom, lab, restroom…" aria-label="Search places"><div id="hits"></div></header>
+<div id="nav"></div><div id="dbg"></div>
+<div id="mid"><div><div id="floors"></div></div><div id="fabs"><button id="mode" ></button><button id="gps">GPS</button><button id="qr">Scan QR</button><button id="ctr" >Re-centre</button></div></div>
+<div id="osm">© OpenStreetMap</div>
+<div id="sheet"><div class="setup"><div class="row"><span>From</span><select id="from"></select></div><div class="row"><span>To</span><select id="to"></select></div>
+<label><input type="checkbox" id="lift"> Use lift, not stairs</label><button id="go">Show route</button>
+<details><summary>Settings</summary><div class="row"><span>Floor</span><select id="myf"><option value="0">Ground floor / outdoors</option><option value="1">First floor</option><option value="2">Second floor</option></select></div>
+<div class="row"><label style="flex:1"><input type="checkbox" id="voice" checked> Voice</label><button id="speak">Speak</button></div>
+<div class="row"><span>Step (m)</span><input type="number" id="stride" step="0.01" min="0.3" max="2.0" value="0.65"><button id="saveStride">Save</button><button id="calBtn">Calibrate</button></div></details></div>
+<div id="out"></div><div id="nb"><button id="qr2">Scan QR</button><button id="speak2">Speak</button><button id="steps">Steps</button><button id="end">End</button></div></div></div>
+<div id="scan"><p id="smsg">Point the camera at a KPRIET location QR code</p><video id="vid" playsinline muted></video><p><button id="sx">Cancel</button></p></div><script src="jsqr.js"></script><script src="leaflet.js"></script><script src="data.js"></script><script src="route.js"></script><script src="view.js"></script><script src="track.js"></script><script src="app.js"></script></body></html>
